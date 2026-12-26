@@ -20,7 +20,7 @@ Built with **Express 5**, **TypeScript**, **Prisma + PostgreSQL**, **BullMQ + Re
 - [Integrations](#integrations)
 - [Authentication & Authorization](#authentication--authorization)
 - [Testing](#testing)
-- [Deployment](#deployment)
+- [Production Notes](#production-notes)
 - [Contributing](#contributing)
 
 ---
@@ -226,7 +226,6 @@ Paste the generated URL into the Meta app's webhook settings, with the path `/ap
 │   ├── env.ts                 # Zod-validated environment
 │   ├── index.ts               # Process entry point (server, schedulers, workers)
 │   └── socket.ts              # Socket.IO server
-├── .github/workflows/         # CI/CD (deploy on push)
 ├── .env.example
 ├── package.json
 ├── tsconfig.json
@@ -360,19 +359,7 @@ npm run test:watch   # watch mode
 
 Tests use **Vitest** and **Supertest**. Tests mock external dependencies with `vi.mock`, so the suite is designed to run without a live database or Redis. Test files live next to the code they cover (`__tests__` folders) and in [`src/__tests__/`](src/__tests__/).
 
-## Deployment
-
-Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which deploys to production over SSH:
-
-1. `git pull --ff-only` on the server
-2. `npm ci`
-3. `npx prisma generate` and `npx prisma migrate deploy`
-4. `npm run build`
-5. Restart the `crm-api` and `crm-suppliers-wa` processes under **PM2**
-
-A separate workflow, [`deploy-dev.yml`](.github/workflows/deploy-dev.yml), deploys the `development` branch.
-
-Production notes:
+## Production Notes
 
 - Run the API with `npm start` (or `node dist/index.js`) under a process manager such as PM2.
 - Set `NODE_ENV=production`. This disables Swagger UI and switches logging to the `combined` format.
