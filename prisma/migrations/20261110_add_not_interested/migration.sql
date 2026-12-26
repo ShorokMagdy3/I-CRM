@@ -1,0 +1,1 @@
+ALTER TYPE "CustomerStatus" ADD VALUE 'NOT_INTERESTED';

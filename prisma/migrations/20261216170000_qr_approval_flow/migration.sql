@@ -1,0 +1,2 @@
+ALTER TABLE "QrLoginTicket" ALTER COLUMN "userId" DROP NOT NULL;
+ALTER TABLE "QrLoginTicket" ADD COLUMN "approvedAt" TIMESTAMP(3);

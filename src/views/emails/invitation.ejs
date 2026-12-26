@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= subject %></title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #0f172a; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f1f5f9; padding: 36px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 580px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);">
+          <!-- Header -->
+          <tr>
+            <td align="center" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%); padding: 36px 32px 32px;">
+              <% if (logoSrc) { %>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 16px;">
+                  <tr>
+                    <td align="center" valign="middle" style="width: 68px; height: 68px; background-color: #ffffff; border-radius: 16px; padding: 10px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);">
+                      <img src="<%= logoSrc %>" alt="i Logo" width="48" height="48" style="display: block; width: 48px; height: 48px; object-fit: contain; border: 0;" />
+                    </td>
+                  </tr>
+                </table>
+              <% } else { %>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 16px;">
+                  <tr>
+                    <td align="center" valign="middle" style="width: 60px; height: 60px; background-color: #ffffff; border-radius: 16px; font-size: 30px; font-weight: 800; color: #4f46e5; letter-spacing: -0.5px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);">
+                      i
+                    </td>
+                  </tr>
+                </table>
+              <% } %>
+
+              <div style="display: inline-block; padding: 5px 12px; background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; color: #e2e8f0; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;">
+                Workspace Invitation
+              </div>
+
+              <h1 style="margin: 14px 0 0; font-size: 24px; line-height: 1.3; font-weight: 700; color: #ffffff;">
+                You’re invited to join our CRM
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Main Body -->
+          <tr>
+            <td style="padding: 36px 32px 28px;">
+              <p style="margin: 0 0 12px; font-size: 16px; line-height: 1.6; color: #334155;">
+                Hello<%= firstName ? ' ' + firstName : '' %>,
+              </p>
+              <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.65; color: #475569;">
+                You’ve been invited to join your team on the CRM platform. Click the button below to choose your name and password and activate your account.
+              </p>
+
+              <!-- Primary CTA -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 20px;">
+                <tr>
+                  <td align="center">
+                    <a href="<%= url %>" style="display: inline-block; padding: 14px 32px; background-color: #4f46e5; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 10px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);">
+                      Complete Sign Up
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 24px; text-align: center; font-size: 13px; color: #64748b;">
+                This invitation link is valid for <strong>24 hours</strong> and can only be used once.
+              </p>
+
+              <% if (openInAppUrl || appDownloadUrl || androidAppUrl || iosAppUrl) { %>
+                <!-- Mobile App Card -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 24px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+                  <tr>
+                    <td style="padding: 20px 22px; text-align: center;">
+                      <p style="margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #0f172a;">
+                        Prefer using the mobile app?
+                      </p>
+                      <p style="margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #64748b;">
+                        Open this invitation directly in the app or download it on your device.
+                      </p>
+
+                      <% if (openInAppUrl) { %>
+                        <div style="margin-bottom: <%= (appDownloadUrl || androidAppUrl || iosAppUrl) ? '14px' : '0' %>;">
+                          <a href="<%= openInAppUrl %>" style="display: inline-block; padding: 11px 24px; background-color: #0f172a; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 8px;">
+                            Open in App
+                          </a>
+                        </div>
+                      <% } %>
+
+                      <% if (appDownloadUrl || androidAppUrl || iosAppUrl) { %>
+                        <div style="font-size: 13px; line-height: 1.8;">
+                          <% if (appDownloadUrl) { %>
+                            <a href="<%= appDownloadUrl %>" style="display: inline-block; margin: 4px 6px; padding: 7px 14px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; font-weight: 600; text-decoration: none;">
+                              Download Mobile App
+                            </a>
+                          <% } %>
+                          <% if (androidAppUrl) { %>
+                            <a href="<%= androidAppUrl %>" style="display: inline-block; margin: 4px 6px; padding: 7px 14px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; font-weight: 600; text-decoration: none;">
+                              Google Play
+                            </a>
+                          <% } %>
+                          <% if (iosAppUrl) { %>
+                            <a href="<%= iosAppUrl %>" style="display: inline-block; margin: 4px 6px; padding: 7px 14px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; font-weight: 600; text-decoration: none;">
+                              App Store
+                            </a>
+                          <% } %>
+                        </div>
+                      <% } %>
+                    </td>
+                  </tr>
+                </table>
+              <% } %>
+
+              <!-- Fallback URL -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top: 1px solid #e2e8f0; padding-top: 20px;">
+                <tr>
+                  <td style="padding-top: 18px;">
+                    <p style="margin: 0 0 6px; font-size: 12px; color: #64748b;">
+                      If the button doesn’t work, copy and paste this link into your browser:
+                    </p>
+                    <p style="margin: 0; font-size: 12px; line-height: 1.5; word-break: break-all;">
+                      <a href="<%= url %>" style="color: #4f46e5; text-decoration: underline;"><%= url %></a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 18px 24px;">
+              <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+                © <%= new Date().getFullYear() %> i CRM. All rights reserved.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

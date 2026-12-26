@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "showNameInMessages" BOOLEAN NOT NULL DEFAULT false;
+

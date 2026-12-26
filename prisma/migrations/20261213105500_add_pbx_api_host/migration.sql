@@ -1,0 +1,1 @@
+ALTER TABLE "PbxConfig" ADD COLUMN IF NOT EXISTS "apiHost" TEXT;

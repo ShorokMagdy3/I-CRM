@@ -1,0 +1,95 @@
+name: Deploy CRM Backend
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: crm-backend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          set -e
+
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          ssh-keyscan -H 2.24.57.74 >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/id_rsa \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=3 \
+            deploy@2.24.57.74 'bash -s' << 'EOF'
+              set -Eeuo pipefail
+
+              cd /home/deploy/I-backend
+
+              echo "Pulling latest code..."
+              git pull --ff-only origin main
+
+              echo "Checking FFmpeg..."
+              command -v ffmpeg
+              ffmpeg -version | head -n 1
+
+              echo "Installing dependencies..."
+
+              install_attempt=1
+              max_attempts=3
+
+              until npm ci; do
+                if [ "$install_attempt" -ge "$max_attempts" ]; then
+                  echo "Dependency installation failed after $max_attempts attempts."
+                  exit 1
+                fi
+
+                echo "npm ci failed. Retrying in 15 seconds..."
+                install_attempt=$((install_attempt + 1))
+                sleep 15
+              done
+
+              echo "Generating Prisma Client..."
+              npx prisma generate
+
+              echo "Applying database migrations..."
+              npx prisma migrate deploy
+
+              echo "Building application..."
+              npm run build
+
+              echo "Restarting CRM API..."
+
+              if pm2 describe crm-api >/dev/null 2>&1; then
+                pm2 restart crm-api --update-env
+              else
+                pm2 start dist/index.js --name crm-api --time
+              fi
+
+              echo "Restarting Supplier WhatsApp Worker..."
+
+              if pm2 describe crm-suppliers-wa >/dev/null 2>&1; then
+                pm2 restart crm-suppliers-wa --update-env
+              else
+                pm2 start dist/workers/supplierWhatsapp.worker.js --name crm-suppliers-wa --time
+              fi
+
+              pm2 save
+
+              echo "Checking application status..."
+              pm2 describe crm-api
+
+              echo "Deployment completed successfully!"
+          EOF

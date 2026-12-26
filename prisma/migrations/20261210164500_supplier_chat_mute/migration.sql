@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "SupplierChatReadState"
+ADD COLUMN IF NOT EXISTS "isMuted" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "mutedUntil" TIMESTAMP(3);

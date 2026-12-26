@@ -1,0 +1,8 @@
+-- AlterEnum
+ALTER TYPE "Permissions" ADD VALUE 'DELETE_CHAT';
+
+-- DropForeignKey
+ALTER TABLE "public"."Message" DROP CONSTRAINT "Message_chatId_fkey";
+
+-- AddForeignKey
+ALTER TABLE "Message" ADD CONSTRAINT "Message_chatId_fkey" FOREIGN KEY ("chatId") REFERENCES "Chat"("id") ON DELETE CASCADE ON UPDATE CASCADE;

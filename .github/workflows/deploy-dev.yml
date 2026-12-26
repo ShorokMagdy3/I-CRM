@@ -1,0 +1,88 @@
+
+name: Deploy CRM Backend - Development
+
+on:
+  push:
+    branches:
+      - development
+  workflow_dispatch:
+
+concurrency:
+  group: crm-backend-development
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Development
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          set -e
+
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          ssh-keyscan -H 2.24.57.74 >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/id_rsa \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=3 \
+            deploy@2.24.57.74 'bash -s' << 'EOF'
+              set -Eeuo pipefail
+
+              cd /home/deploy/I-backend-dev
+
+              echo "Pulling latest development code..."
+              git pull --ff-only origin development
+
+              echo "Installing dependencies..."
+              npm ci
+
+              echo "Generating Prisma Client..."
+              npx prisma generate
+
+              echo "Applying database migrations..."
+              npx prisma migrate deploy
+
+              echo "Building application..."
+              npm run build
+
+              echo "Restarting Development API..."
+              pm2 restart crm-api-dev --update-env
+
+              echo "Restarting Development Supplier WhatsApp Worker..."
+              if pm2 describe crm-suppliers-wa-dev >/dev/null 2>&1; then
+                pm2 restart crm-suppliers-wa-dev --update-env
+              else
+                pm2 start dist/workers/supplierWhatsapp.worker.js --name crm-suppliers-wa-dev --time
+              fi
+
+              echo "Saving PM2 process list..."
+              pm2 save
+
+              echo "Checking application health..."
+              for i in {1..10}; do
+                if curl -fsS http://127.0.0.1:1415/ > /dev/null; then
+                  echo "Development API is responding successfully!"
+                  break
+                fi
+
+                if [ "$i" -eq 10 ]; then
+                  echo "Development API health check failed!"
+                  pm2 logs crm-api-dev --lines 50 --nostream
+                  exit 1
+                fi
+
+                sleep 3
+              done
+
+              echo "Development deployment completed successfully!"
+              pm2 describe crm-api-dev
+          EOF

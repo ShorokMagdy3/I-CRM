@@ -1,0 +1,2 @@
+ALTER TABLE "GroupMessage" ADD COLUMN "kind" TEXT NOT NULL DEFAULT 'TEXT',
+ADD COLUMN "stickerUrl" TEXT;

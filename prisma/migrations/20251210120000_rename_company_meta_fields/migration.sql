@@ -1,0 +1,3 @@
+ALTER TABLE "Company" ADD COLUMN IF NOT EXISTS "metaAdsAccessToken" TEXT;
+ALTER TABLE "Company" ADD COLUMN IF NOT EXISTS "metaDatasetId" TEXT;
+ALTER TABLE "Company" ADD COLUMN IF NOT EXISTS "metaConversionsAccessToken" TEXT;

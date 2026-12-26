@@ -1,0 +1,2 @@
+ALTER TABLE "User"
+ADD COLUMN "lastOfflineAt" TIMESTAMP(3);

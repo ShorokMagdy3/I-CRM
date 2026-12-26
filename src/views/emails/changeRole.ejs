@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title><%= subject || 'Role Changed - Action Required' %></title>
+<style>
+/* Modern, email-friendly styling */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin: 0; 
+  padding: 0; 
+  line-height: 1.6;
+}
+.outer-wrapper {
+  width: 100%;
+  padding: 40px 20px;
+}
+.container { 
+  width: 100%; 
+  max-width: 600px; 
+  margin: 0 auto; 
+  background: #ffffff; 
+  border-radius: 16px; 
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+.header { 
+  padding: 32px 32px 24px 32px; 
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  text-align: center;
+  position: relative;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+}
+.logo-wrapper {
+  margin-bottom: 16px;
+}
+.logo { 
+  width: 64px; 
+  height: 64px; 
+  background: white;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+.brand { 
+  font-size: 24px; 
+  font-weight: 700; 
+  color: white;
+  margin-top: 12px;
+}
+.header-subtitle {
+  color: rgba(255,255,255,0.9);
+  font-size: 14px;
+  margin-top: 6px;
+}
+.content { 
+  padding: 40px 32px; 
+  color: #1e293b; 
+}
+.greeting {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 16px;
+}
+.intro-text {
+  font-size: 16px;
+  color: #475569;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+.role-card {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 24px 0;
+  position: relative;
+  overflow: hidden;
+}
+.role-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+}
+.role-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.badge { 
+  display: inline-block; 
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 10px 20px; 
+  border-radius: 8px; 
+  font-weight: 700;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+.info-item {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+.info-label {
+  font-size: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.info-value {
+  font-size: 15px;
+  color: #0f172a;
+  font-weight: 600;
+}
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+  margin: 32px 0;
+}
+.next-steps {
+  background: #fef3c7;
+  border-left: 4px solid #f59e0b;
+  padding: 20px;
+  border-radius: 8px;
+  margin: 24px 0;
+}
+.next-steps-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #92400e;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.next-steps-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.next-steps-list li {
+  padding: 8px 0;
+  color: #78350f;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.next-steps-list li::before {
+  content: '✓';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: #f59e0b;
+  color: white;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cta-wrapper {
+  text-align: center;
+  margin: 32px 0 24px 0;
+}
+.cta { 
+  display: inline-block; 
+  text-decoration: none; 
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white; 
+  padding: 14px 32px; 
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+  transition: transform 0.2s;
+}
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+}
+.support-text {
+  font-size: 14px;
+  color: #64748b;
+  text-align: center;
+  margin-top: 24px;
+}
+.footer { 
+  padding: 24px 32px; 
+  font-size: 13px; 
+  color: #94a3b8; 
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+.footer-links {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+}
+.muted { 
+  color: #94a3b8; 
+}
+@media (max-width: 640px) { 
+  .outer-wrapper { padding: 20px 12px; }
+  .content { padding: 32px 24px; }
+  .header { padding: 24px 24px 20px 24px; }
+  .greeting { font-size: 24px; }
+  .info-grid { grid-template-columns: 1fr; }
+  .footer-links { flex-direction: column; gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="outer-wrapper">
+  <div class="container">
+    <div class="header">
+      <div class="brand">Role Update</div>
+      <div class="header-subtitle">Your account has been updated</div>
+    </div>
+
+    <div class="content">
+      <h1 class="greeting">Hello <%= firstName || 'User' %>! 👋</h1>
+      
+      <p class="intro-text">
+        Your account role has been updated. This change affects your permissions and access levels.
+      </p>
+
+      <div class="role-card">
+        <div class="role-label">Your New Role</div>
+        <div class="badge"><%= role %></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="next-steps">
+        <div class="next-steps-title">
+          <span>📋</span> What This Means For You
+        </div>
+        <ul class="next-steps-list">
+          <li>Your access permissions have been updated according to your new role</li>
+          <li>You may see new features or sections in your dashboard</li>
+          <li>Review your updated permissions in account settings</li>
+        </ul>
+      </div>
+
+      <p class="support-text">
+        Have questions about your new role? Contact support for assistance.
+      </p>
+    </div>
+
+    <div class="footer">
+      <p>This is an automated notification about your role change.</p>
+      <p class="muted" style="margin-top: 8px;">If you believe this change was made in error, please contact your administrator.</p>
+      
+      <p class="muted" style="margin-top: 16px; font-size: 12px;">
+        © <%= new Date().getFullYear() %> All rights reserved.
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

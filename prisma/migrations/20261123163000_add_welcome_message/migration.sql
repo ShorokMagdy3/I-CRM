@@ -1,0 +1,7 @@
+-- AlterEnum
+ALTER TYPE "Permissions" ADD VALUE IF NOT EXISTS 'MANAGE_WELCOME_MESSAGE';
+
+-- AlterTable
+ALTER TABLE "Company"
+  ADD COLUMN IF NOT EXISTS "welcomeMessageEnabled" BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS "welcomeMessageText" TEXT;

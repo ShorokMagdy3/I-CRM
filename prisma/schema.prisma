@@ -1,0 +1,1880 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../generated/prisma"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum CallDirection {
+  OUTBOUND
+  INBOUND
+  // مكالمة داخلية: موظف بيكلم موظف تاني في نفس الشركة
+  INTERNAL
+}
+
+enum CallStatus {
+  RINGING
+  ANSWERED
+  NO_ANSWER
+  BUSY
+  FAILED
+  COMPLETED
+}
+
+enum RecordingStatus {
+  NONE
+  PENDING
+  READY
+  FAILED
+}
+
+enum CallOutcome {
+  INTERESTED
+  QUOTE_REQUESTED
+  CALL_LATER
+  NOT_INTERESTED
+  WRONG_NUMBER
+  DO_NOT_CALL
+  NO_ANSWER
+}
+
+enum MessageDirection {
+  INCOMING
+  OUTGOING
+}
+
+enum ChatChannel {
+  WHATSAPP
+  INSTAGRAM
+}
+
+enum SenderType {
+  USER
+  CUSTOMER
+  SYSTEM
+}
+
+enum MessageStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum Permissions {
+  READ_WHATSAPP
+  READ_WRITE_WHATSAPP
+  READ_ALL_CHATS
+  READ_GROUPS
+  READ_ALL_GROUPS
+  CREATE_GROUP
+  UPDATE_GROUP
+  DELETE_GROUP
+  DELETE_CHAT
+  ASSIGN_CHAT
+  READ_TIKTOK
+  MANAGE_META_ADS
+  MANAGE_INTEGRATIONS
+  READ_CUSTOMERS
+  CREATE_CUSTOMER
+  BROADCAST_CUSTOMERS
+  UPDATE_CUSTOMER_STATUS
+  EXPORT_CUSTOMERS
+  READ_USERS
+  CREATE_USER
+  INVITE_USER
+  UPDATE_USER
+  DELETE_USER
+  READ_ROLES
+  CREATE_ROLE
+  UPDATE_ROLE
+  DELETE_ROLE
+  READ_ALL_TASKS
+  CREATE_TASK
+  UPDATE_TASK
+  DELETE_TASK
+  CREATE_COMPANY
+  READ_COMPANIES
+  UPDATE_COMPANY
+  DELETE_COMPANY
+
+  CREATE_DEPARTMENT
+  READ_DEPARTMENTS
+  UPDATE_DEPARTMENT
+  DELETE_DEPARTMENT
+  CREATE_TEAM
+  READ_TEAMS
+  UPDATE_TEAM
+  DELETE_TEAM
+
+  CREATE_ORG_STRUCTURE
+  READ_ORG_STRUCTURES
+  UPDATE_ORG_STRUCTURE
+  DELETE_ORG_STRUCTURE
+
+  // CRM & Deals Permissions
+  DISTRIBUTE_CUSTOMER_TO_TEAM
+  DISTRIBUTE_CUSTOMER_TO_SALES
+  REASSIGN_CUSTOMER
+
+  MANAGE_PIPELINE_STAGES
+  CHANGE_DEAL_STAGE
+
+  MARK_CUSTOMER_INTERESTED
+  MARK_CUSTOMER_NOT_INTERESTED
+
+  SUBMIT_DEAL_PROPOSAL
+  APPROVE_DEAL_CLOSING
+  REJECT_DEAL_CLOSING
+  SUBMIT_DEAL_CONFIRMATION
+  MANAGE_DEAL_CONFIRMATION
+
+  APPROVE_CUSTOMER_LOSS
+  REJECT_CUSTOMER_LOSS
+
+  READ_DEALS
+  CREATE_DEAL
+  UPDATE_DEAL
+  DELETE_DEAL
+
+  READ_TEAM_CHATS
+  READ_COMPANY_CHATS
+  ARCHIVE_CHAT
+  UNARCHIVE_CHAT
+  CREATE_REQUEST
+  RECEIVE_REQUESTS
+  ASSIGN_REQUESTS
+  READ_ALL_REQUESTS
+  MANAGE_DISTRIBUTION_SETTINGS
+
+  CREATE_DEAL_WARNING
+  READ_DEAL_WARNINGS
+  READ_ALL_DEAL_WARNINGS
+  EXPORT_DEAL_WARNINGS
+
+  REVIEW_USERS
+  VIEW_PROFILE_STATS
+  READ_EMPLOYEE_STATS
+  EXPORT_EMPLOYEE_STATS
+  MANAGE_WELCOME_MESSAGE
+  MANAGE_TEMPLATES
+  READ_WHATSAPP_USAGE
+  MANAGE_TIKTOK_APPS
+
+  LISTEN_CALL_RECORDINGS  
+  MANAGE_PBX
+  MANAGE_INBOUND_CALLS
+  MANAGE_DEALS_STATUS
+  DEACTIVATE_USER
+
+  // Supplier WhatsApp Permissions
+  MANAGE_SUPPLIER_WHATSAPP
+  READ_SUPPLIER_CHATS
+  READ_WRITE_SUPPLIER_CHATS
+  CREATE_SUPPLIER_GROUP
+  UPDATE_SUPPLIER_GROUP
+  MANAGE_COMPANY_WA_NUMBERS
+  READ_ALL_OFFICIAL_CHATS
+  VIEW_CUSTOMER_PHONE
+  SEND_INTERNAL_MESSAGE
+}
+
+enum DealWarningVisibility {
+  PRIVATE
+  TEAM_PUBLIC
+}
+
+enum NoteVisibility {
+  PRIVATE
+  SHARED
+}
+
+enum DealWarningType {
+  NOTE
+  WARNING
+  PENALTY
+}
+
+enum DealStatus {
+  NEW
+  IN_PROGRESS
+  PENDING_APPROVAL
+  PENDING_CONFIRMATION
+  CONFIRMED
+  WON
+  PENDING_LOSS_APPROVAL
+  LOST
+}
+
+enum CustomerStatus {
+  NEW
+  INTERESTED
+  CONFIRMED
+  COLD
+  NOT_INTERESTED
+}
+
+enum TaskStatus {
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+}
+
+enum AttributionType {
+  DETERMINISTIC
+  PROBABILISTIC
+  MANUAL
+  UNATTRIBUTED
+}
+
+enum TikTokEventStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum MetaEventStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum GroupMemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum GroupMessageReceiptStatus {
+  SENT
+  DELIVERED
+  READ
+}
+
+enum RequestStatus {
+  NEW
+  ASSIGNED
+  CLOSED
+}
+
+enum RequestAssignmentAction {
+  AUTO_ASSIGNED
+  MANUAL_CREATE
+  MANUAL_ASSIGNED
+  ASSIGNED_TO_TEAM
+  UNASSIGNED
+  REJECTED
+  TIMED_OUT
+  PULL_APPROVED
+  REOPENED
+  BACKFILL
+  CLOSED
+}
+
+enum PullRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UserAvailability {
+  ONLINE
+  BUSY
+  OFFLINE
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  name               String?
+  isActive           Boolean   @default(true)
+  deactivatedAt      DateTime?
+  magicToken         String?
+  magicTokenExpiry   DateTime?
+  password           String?   @unique
+  resetCode          String?   @unique
+  codeExpiry         DateTime?
+  verificationToken  String?   @unique
+  resendCodeToken    String?
+  roleId             String?
+  managerId          String?
+  companyId          String?
+  departmentId       String?
+  teamId             String?
+  jobTitle           String?
+  profileImageUrl    String?
+  personalPhoneCode  String?
+  personalPhone      String?
+  workPhoneCode      String?
+  workPhone          String?
+  showNameInMessages Boolean   @default(false)
+  availability       UserAvailability @default(OFFLINE)
+  onlineSince        DateTime?
+  lastOfflineAt      DateTime?
+  maxOpenRequests    Int?
+  createdAt          DateTime  @default(now())
+  lastPasswordChange DateTime?
+  lastLogout         DateTime?
+  lastResetCodeSentAt DateTime?
+
+  // Relations
+  manager          User?          @relation("UserManagement", fields: [managerId], references: [id])
+  subordinates     User[]         @relation("UserManagement")
+  chats            Chat[]
+  refreshTokens    RefreshToken[]
+  tasks            Task[]         @relation("TaskToUser")
+  role             Role?          @relation(fields: [roleId], references: [id])
+  company          Company?       @relation("CompanyEmployees", fields: [companyId], references: [id], onDelete: SetNull)
+  department       Department?    @relation("DepartmentUsers", fields: [departmentId], references: [id], onDelete: SetNull)
+  team             Team?          @relation("TeamUsers", fields: [teamId], references: [id], onDelete: SetNull)
+  headedDepartment Department?    @relation("DepartmentHead")
+  ledTeam          Team?          @relation("TeamLeader")
+  managedCompany   Company?       @relation("CompanyManager")
+  assignedDeals    Deal[]         @relation("AssignedDeals")
+  reviewedDeals    Deal[]         @relation("ReviewedDeals")
+  dealActivities   DealActivity[]
+  notifications    Notification[]
+  deviceTokens     DeviceToken[]
+  accountDeletionRequests AccountDeletionRequest[]
+  sentMessages     Message[]      @relation("SentMessages")
+  deletedMessages  Message[]      @relation("DeletedMessages")
+  messageDeleteRequests MessageDeleteRequest[] @relation("MessageDeleteRequester")
+  reviewedMessageDeleteRequests MessageDeleteRequest[] @relation("MessageDeleteReviewer")
+  sentInvitations  Invitation[]   @relation("InvitationInviter")
+  createdGroups    Group[]        @relation("GroupCreator")
+  groupMemberships GroupMember[]
+  sentGroupMessages GroupMessage[] @relation("GroupMessageSender")
+  deletedGroupMessages GroupMessage[] @relation("GroupMessageDeletedBy")
+  receivedGroupMessages GroupMessageReceipt[] @relation("GroupMessageReceiptRecipient")
+  directConversationsA DirectConversation[] @relation("DirectConversationUserA")
+  directConversationsB DirectConversation[] @relation("DirectConversationUserB")
+  sentDirectMessages DirectMessage[]
+  requestsAssigned  Request[] @relation("RequestAssignee")
+  requestAssignments RequestAssignment[] @relation("RequestAssignmentUser")
+  requestActions    RequestAssignment[] @relation("RequestAssignmentActor")
+  pullRequests      PullRequest[] @relation("PullRequester")
+  reviewedPullRequests PullRequest[] @relation("PullReviewer")
+  dealWarningsReceived DealWarning[] @relation("EmployeeDealWarnings")
+  dealWarningsIssued   DealWarning[] @relation("AuthorDealWarnings")
+  reviewUserTargets    UserReviewTarget[] @relation("ReviewerUserTargets")
+  reviewedByUsers      UserReviewTarget[] @relation("ReviewedByUsers")
+  reviewTeamTargets    TeamReviewTarget[] @relation("ReviewerTeamTargets")
+  createdQuranVerses   QuranVerse[] @relation("QuranVerseCreator")
+
+  calls Call[]
+  calleeCalls       Call[]        @relation("CallCallee")
+  pbxExtension      String?
+  pbxSipPasswordEnc String?
+  sentSupplierMessages SupplierMessage[] @relation("SentSupplierMessages")
+  assignedSupplierSessions SupplierSessionUser[]
+  companyWaNumberLink      CompanyWaNumberUser?
+  supplierChatReadStates SupplierChatReadState[]
+  customerNotes  CustomerNote[] @relation("CustomerNoteAuthor")
+  qrLoginTickets QrLoginTicket[]
+
+  @@index([companyId])
+  @@index([departmentId])
+  @@index([teamId])
+  @@index([managerId])
+  @@index([companyId, availability])
+  @@index([magicToken])
+  @@index([resendCodeToken])
+}
+
+model Role {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  permissions Permissions[]
+  companyId   String?
+  company     Company?      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  users       User[]
+  invitations Invitation[]
+
+  @@index([companyId])
+}
+
+model Department {
+  id                   String   @id @default(uuid())
+  name                 String
+  companyId            String?
+  headId               String?  @unique
+  canManageAllRequests Boolean  @default(false)
+  createdAt            DateTime @default(now())
+
+  company     Company?     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  head        User?        @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  teams       Team[]
+  users       User[]       @relation("DepartmentUsers")
+  invitations Invitation[]
+
+  @@unique([name, companyId])
+  @@index([companyId])
+}
+
+model Team {
+  id           String   @id @default(uuid())
+  name         String
+  departmentId String
+  leaderId     String?  @unique
+  createdAt    DateTime @default(now())
+
+  department  Department   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  leader      User?        @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: SetNull)
+  users       User[]       @relation("TeamUsers")
+  deals       Deal[]
+  requests    Request[]
+  pipeline    Pipeline?
+  invitations Invitation[]
+  groups      Group[]
+  reviewedBy  TeamReviewTarget[] @relation("ReviewedByTeams")
+  assignedSupplierSessions SupplierSessionTeam[]
+  companyWaNumberLink      CompanyWaNumberTeam?
+
+  @@unique([name, departmentId])
+  @@index([departmentId])
+}
+
+model UserReviewTarget {
+  id           String   @id @default(uuid())
+  reviewerId   String
+  targetUserId String
+  createdAt    DateTime @default(now())
+
+  reviewer   User @relation("ReviewerUserTargets", fields: [reviewerId], references: [id], onDelete: Cascade)
+  targetUser User @relation("ReviewedByUsers", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewerId, targetUserId])
+  @@index([reviewerId])
+  @@index([targetUserId])
+}
+
+model TeamReviewTarget {
+  id         String   @id @default(uuid())
+  reviewerId String
+  teamId     String
+  createdAt  DateTime @default(now())
+
+  reviewer User @relation("ReviewerTeamTargets", fields: [reviewerId], references: [id], onDelete: Cascade)
+  team     Team @relation("ReviewedByTeams", fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewerId, teamId])
+  @@index([reviewerId])
+  @@index([teamId])
+}
+
+model Invitation {
+  id           String    @id @default(uuid())
+  email        String
+  tokenHash    String    @unique
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  invitedById  String
+  companyId    String
+  roleId       String
+  departmentId String?
+  teamId       String?
+
+  invitedBy  User        @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Cascade)
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  role       Role        @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  team       Team?       @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@index([email, acceptedAt])
+  @@index([expiresAt])
+}
+
+model Customer {
+  id                    String         @id @default(uuid())
+  phone                 String?
+  whatsappUserId        String?
+  whatsappUsername      String?
+  instagramScopedUserId String?
+  name                  String?
+  companyId             String
+  avatarUrl             String?
+  email                 String?
+  notes                 String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @default(now()) @updatedAt
+  status                CustomerStatus @default(NEW)
+  statusUpdatedAt       DateTime?
+  statusUpdatedBy       String?
+  calls Call[]
+  
+
+  chats       Chat[]
+  deals       Deal[]
+  notesList   CustomerNote[]
+  requests    Request[]
+  attribution CustomerAttribution?
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, phone])
+  @@unique([companyId, whatsappUserId])
+  @@unique([companyId, instagramScopedUserId])
+  @@index([companyId, status])
+  @@index([companyId, status, createdAt])
+  @@index([companyId, createdAt])
+}
+
+model CustomerAttribution {
+  id              String          @id @default(uuid())
+  customerId      String?         @unique @map("customer_id")
+  channel         String          @default("TIKTOK")
+  attributionType AttributionType @default(UNATTRIBUTED) @map("attribution_type")
+
+  // TikTok Tracking Identifiers
+  ttclid         String? @map("ttclid")
+  campaignId     String? @map("campaign_id")
+  campaignName   String? @map("campaign_name")
+  adGroupId      String? @map("ad_group_id")
+  adId           String? @map("ad_id")
+  tiktokUsername String? @map("tiktok_username")
+
+  ctwaClid   String? @map("ctwa_clid")
+  adHeadline String? @map("ad_headline")
+
+  landingUrl      String?  @map("landing_url")
+  rawPrefilledMsg String?  @map("raw_message")
+  firstContactAt  DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([attributionType])
+  @@index([channel, firstContactAt])
+  @@index([channel, campaignId])
+  @@index([channel, adId])
+  @@map("customer_attributions")
+}
+
+model TikTokConversionEvent {
+  id           String            @id @default(uuid())
+  customerId   String
+  eventName    String
+  eventId      String            @unique
+  eventTime    DateTime          @default(now())
+  status       TikTokEventStatus @default(PENDING)
+  payload      Json
+  responseBody Json?
+  errorMessage String?
+  createdAt    DateTime          @default(now())
+
+  @@index([status])
+  @@index([customerId])
+  @@map("tiktok_conversion_events")
+}
+
+model MetaConversionEvent {
+  id               String          @id @default(uuid())
+  companyId        String
+  customerId       String?
+  channel          String
+  eventName        String
+  eventId          String          @unique
+  eventTime        DateTime        @default(now())
+  status           MetaEventStatus @default(PENDING)
+  attempts         Int             @default(0)
+  lastResponseCode Int?
+  payload          Json
+  responseBody     Json?
+  errorMessage     String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @default(now()) @updatedAt
+
+  @@index([status])
+  @@index([companyId])
+  @@map("meta_conversion_events")
+}
+
+model Chat {
+  id                    String      @id @default(uuid())
+  userId                String
+  customerId            String
+  channel               ChatChannel @default(WHATSAPP)
+  assignedTo            String? // userId of sales rep
+  assignedAt            DateTime?
+  isArchived            Boolean     @default(false)
+  lastCustomerMessageAt DateTime?
+  lastActiveAt          DateTime?
+  freeEntryPointExpiresAt DateTime?
+  createdAt             DateTime    @default(now())
+  // Relations
+  user                  User        @relation(fields: [userId], references: [id])
+  customer              Customer    @relation(fields: [customerId], references: [id])
+  messages              Message[]   @relation("ChatMessages")
+  companyWaWelcomes     CompanyWaWelcome[]
+  requests              Request[]
+  responseReminders     ChatResponseReminder[]
+
+  @@index([assignedTo])
+  @@index([customerId])
+  @@index([userId])
+  @@index([isArchived, channel, lastCustomerMessageAt])
+}
+
+model ChatResponseReminder {
+  id               String   @id @default(uuid())
+  chatId           String
+  customerMessageAt DateTime
+  stage            String
+  createdAt        DateTime @default(now())
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, customerMessageAt, stage])
+  @@index([createdAt])
+}
+
+model Message {
+  id                String  @id @default(uuid())
+  waMessageId       String? @unique
+  externalMessageId String? @unique
+
+  chatId     String
+  createdAt  DateTime         @default(now())
+  timestamp  DateTime         @default(now())
+  status     MessageStatus?
+  type       String
+  senderType SenderType?
+  direction  MessageDirection
+  from       String
+  to         String
+  content    String?
+  caption    String?
+  filesURL   Json?
+  isRead     Boolean?         @default(false)
+  requestId String?
+
+  senderId   String?
+  senderName String?
+
+  replyToId String?
+  reactions Json?
+
+  // Template name, language and parameters, kept so a failed template can be resent
+  templatePayload Json?
+
+  // Internal note inside the chat: shown to the team only, never sent to the customer
+  isInternal Boolean @default(false)
+
+  // Set when the message went through one of the company QR-linked numbers instead of the official API
+  waNumberId String?
+  waRemoteJid    String?
+
+  // Edit / delete on company numbers (the customer sees the change; we keep the text)
+  isEdited    Boolean   @default(false)
+  editedAt    DateTime?
+  isDeleted   Boolean   @default(false)
+  deletedAt   DateTime?
+  deletedById String?
+
+  // WhatsApp Cloud API pricing metadata captured from Meta status webhooks
+  pricingBillable Boolean?
+  pricingCategory String?
+  pricingType     String?
+
+  // Relation
+  chat    Chat      @relation("ChatMessages", fields: [chatId], references: [id], onDelete: Cascade)
+  sender  User?     @relation("SentMessages", fields: [senderId], references: [id], onDelete: SetNull)
+  replyTo Message?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies Message[] @relation("MessageReplies")
+  request Request? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  waNumber     CompanyWaNumber? @relation(fields: [waNumberId], references: [id], onDelete: SetNull)
+  deletedBy    User?            @relation("DeletedMessages", fields: [deletedById], references: [id], onDelete: SetNull)
+  deleteRequests MessageDeleteRequest[]
+
+  @@index([chatId])
+  @@index([waNumberId])
+  @@index([chatId, createdAt])
+  @@index([chatId, timestamp])
+  @@index([direction, createdAt])
+  @@index([chatId, direction, isRead])
+  @@index([senderId])
+  @@index([replyToId])
+  @@index([requestId])
+}
+
+enum WhatsAppTemplateCategory {
+  MARKETING
+  UTILITY
+  AUTHENTICATION
+}
+
+enum WhatsAppTemplateStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAUSED
+  DISABLED
+}
+
+model WhatsAppTemplate {
+  id             String                   @id @default(uuid())
+  companyId      String
+  name           String
+  language       String
+  category       WhatsAppTemplateCategory
+  components     Json
+  status         WhatsAppTemplateStatus   @default(PENDING)
+  metaTemplateId String?
+  rejectedReason String?
+  createdById    String
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  company        Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, name, language])
+  @@index([companyId, status])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // معرّف الجلسة: بيفضل ثابت عبر التدوير (الصف بيتغير والـ sessionId لا)
+  sessionId  String?
+  platform   String   @default("web")
+  deviceId   String?
+  userAgent  String?
+  ip         String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  lastUsedAt DateTime @default(now())
+
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model QrLoginTicket {
+  id         String    @id @default(uuid())
+  codeHash   String    @unique
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform   String    @default("app")
+  expiresAt  DateTime
+  usedAt     DateTime?
+  approvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Company {
+  id                         String   @id @default(uuid())
+  name                       String
+  slug                       String   @unique
+  managerId                  String?  @unique
+  phoneNumber                String?  @unique
+  phoneNumberId              String?  @unique
+  whatsappBusinessAccountId  String?
+  whatsappToken              String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+  pbxConfig PbxConfig?
+  calls Call[]
+
+  // Brand & Profile Info
+  logoUrl                    String?
+  tradeName                  String?
+  email                      String?
+  website                    String?
+  address                    String?
+  industry                   String?
+  employeeCountRange         String?
+  additionalPhones           String[] @default([])
+
+  metaAdsAccessToken         String?
+  metaDatasetId              String?
+  metaConversionsAccessToken String?
+  instagramAccountId         String?  @unique
+  instagramAccessToken       String?
+  metaAppSecret              String?
+  // Meta Conversions API for Business Messaging
+  metaPageId                 String?
+  metaTestEventCode          String?
+  metaLastEventAt            DateTime?
+  metaLastError              String?
+
+  // TikTok CTM Integration
+  tiktokAppId                String?
+  tiktokAccessToken          String?
+  tiktokEventsAccessToken    String?
+  tiktokAdvertiserId         String?
+  tiktokEventSetId           String?
+  tiktokEventSetName         String?
+  tiktokOfflineEventSetId    String?
+  tiktokSyncStatus           String?  @default("DISCONNECTED")
+  tiktokSyncError            String?
+  tiktokLastSyncedAt         DateTime?
+
+  // Auto Welcome Message (sent on new customer request)
+  welcomeMessageEnabled      Boolean  @default(false)
+  welcomeMessageText         String?
+  timezone                   String   @default("Africa/Cairo")
+
+  manager         User?                   @relation("CompanyManager", fields: [managerId], references: [id], onDelete: SetNull)
+  tiktokApp       TikTokApp?              @relation(fields: [tiktokAppId], references: [id], onDelete: SetNull)
+  departments     Department[]
+  employees       User[]                  @relation("CompanyEmployees")
+  roles           Role[]
+  customers       Customer[]
+  deals           Deal[]
+  whatsappProfile CompanyWhatsappProfile?
+  whatsappTemplates WhatsAppTemplate[]
+  invitations     Invitation[]
+  groups          Group[]
+  requests        Request[]
+  requestSettings RequestDistributionSettings?
+  workingHours    CompanyWorkingHours[]
+  pullRequests    PullRequest[]
+  tasks           Task[]
+  supplierWhatsAppSessions SupplierWhatsAppSession[]
+  companyWaNumbers         CompanyWaNumber[]
+  suppliers       Supplier[]
+  supplierChats   SupplierChat[]
+  attributionRules AttributionRule[]
+  trackingLinks   TrackingLink[]
+  customerNotes   CustomerNote[]
+
+  @@index([tiktokAppId])
+}
+
+model TikTokApp {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  appId       String   @unique
+  appSecret   String
+  redirectUri String?
+  isActive    Boolean  @default(true)
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companies Company[]
+
+  @@index([isActive, isDefault])
+  @@map("tiktok_apps")
+}
+
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  isDefault   Boolean  @default(false)
+  companyId   String?
+  teamId      String?  @unique
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  company   Company?      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  team      Team?         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdBy User?         @relation("GroupCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members   GroupMember[]
+  messages  GroupMessage[]
+
+  @@index([companyId, isDefault])
+}
+
+model GroupMember {
+  id       String          @id @default(uuid())
+  groupId  String
+  userId   String
+  role     GroupMemberRole @default(MEMBER)
+  joinedAt DateTime        @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@index([groupId, role, joinedAt])
+}
+
+model GroupMessage {
+  id                String   @id @default(uuid())
+  groupId           String
+  senderId          String
+  replyToId         String?
+  content           String
+  kind              String   @default("TEXT")
+  stickerUrl        String?
+  mentionedUserIds  String[] @default([])
+  createdAt         DateTime @default(now())
+  deletedAt         DateTime?
+  deletedById       String?
+  mediaUrl          String?
+  mediaName         String?
+  mediaMimeType     String?
+  mediaSize         Int?
+
+  group     Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender    User  @relation("GroupMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  deletedBy User? @relation("GroupMessageDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+  replyTo   GroupMessage? @relation("GroupMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   GroupMessage[] @relation("GroupMessageReplies")
+  receipts  GroupMessageReceipt[]
+
+  @@index([groupId, createdAt, id])
+  @@index([senderId])
+  @@index([deletedById])
+  @@index([replyToId])
+}
+
+model GroupMessageReceipt {
+  id            String                     @id @default(uuid())
+  messageId     String
+  recipientId   String
+  status        GroupMessageReceiptStatus  @default(SENT)
+  sentAt        DateTime                   @default(now())
+  deliveredAt   DateTime?
+  readAt        DateTime?
+
+  message   GroupMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  recipient User         @relation("GroupMessageReceiptRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, recipientId])
+  @@index([recipientId, status])
+  @@index([messageId, status])
+}
+
+model DirectConversation {
+  id        String   @id @default(uuid())
+  companyId String
+  userAId   String
+  userBId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userA    User           @relation("DirectConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User           @relation("DirectConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages DirectMessage[]
+
+  @@unique([companyId, userAId, userBId])
+  @@index([userAId, updatedAt])
+  @@index([userBId, updatedAt])
+}
+
+model DirectMessage {
+  id             String   @id @default(uuid())
+  conversationId String
+  senderId       String
+  content        String
+  kind           String   @default("TEXT")
+  stickerUrl     String?
+  replyToId      String?
+  createdAt      DateTime @default(now())
+  deletedAt      DateTime?
+  mediaUrl       String?
+  mediaName      String?
+  mediaMimeType  String?
+  mediaSize      Int?
+  status         String   @default("SENT")
+  deliveredAt    DateTime?
+  readAt         DateTime?
+
+  conversation DirectConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User               @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo      DirectMessage?     @relation("DirectMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      DirectMessage[]    @relation("DirectMessageReplies")
+
+  @@index([conversationId, createdAt, id])
+}
+
+model CompanyWhatsappProfile {
+  id        String  @id @default(uuid())
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  name        String?
+  description String?
+  about       String?
+  address     String?
+  email       String?
+  website     String?
+  facebook    String?
+  instagram   String?
+  imageUrl    String?
+
+  metaSyncStatus String?
+  metaSyncError  String?
+  lastSyncedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("company_whatsapp_profiles")
+}
+
+model Task {
+  id          String     @id @default(uuid())
+  title       String
+  description String
+  status      TaskStatus @default(IN_PROGRESS)
+  startDate   DateTime   @default(now())
+  endDate     DateTime
+  companyId   String?
+  company     Company?   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignedTo  User[]     @relation("TaskToUser")
+
+  @@index([status, endDate])
+  @@index([companyId])
+  @@index([companyId, status])
+}
+
+model Pipeline {
+  id        String      @id @default(uuid())
+  name      String
+  teamId    String      @unique
+  team      Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  stages    DealStage[]
+  deals     Deal[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model DealStage {
+  id         String   @id @default(uuid())
+  pipelineId String
+  name       String // e.g., "جديد", "تم التواصل", "عرض سعر", "تفاوض"
+  order      Int // 1, 2, 3...
+  color      String? // Hex color for Kanban badge
+  isDefault  Boolean  @default(false)
+  pipeline   Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  deals      Deal[]
+  createdAt  DateTime @default(now())
+
+  @@unique([pipelineId, order])
+}
+
+model Deal {
+  id           String     @id @default(uuid())
+  title        String?
+  customerId   String
+  companyId    String?
+  teamId       String?
+  assignedToId String?
+  pipelineId   String?
+  stageId      String?
+  status       DealStatus @default(NEW)
+
+  // Deal Value & Details
+  value      Decimal? @db.Decimal(12, 2)
+  currency   String   @default("EGP")
+  notes      String?
+  travelDate DateTime? @db.Date
+  returnDate DateTime? @db.Date
+  confirmationNotes String?
+  lossReason String?
+
+  // Leader / Manager Approvals
+  leaderReviewNote String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  company    Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  team       Team?          @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  pipeline   Pipeline?      @relation(fields: [pipelineId], references: [id], onDelete: SetNull)
+  stage      DealStage?     @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  assignedTo User?          @relation("AssignedDeals", fields: [assignedToId], references: [id], onDelete: SetNull)
+  reviewedBy User?          @relation("ReviewedDeals", fields: [reviewedById], references: [id], onDelete: SetNull)
+  activities DealActivity[]
+  warnings   DealWarning[]
+  notesList  CustomerNote[]
+  request    Request?
+
+  @@index([customerId])
+  @@index([customerId, status])
+  @@index([customerId, companyId, createdAt])
+  @@index([companyId])
+  @@index([companyId, status, updatedAt])
+  @@index([teamId])
+  @@index([teamId, status, updatedAt])
+  @@index([assignedToId])
+  @@index([assignedToId, status, updatedAt])
+  @@index([stageId])
+  @@index([status])
+}
+
+model CompanyWorkingHours {
+  id           String   @id @default(uuid())
+  companyId    String
+  dayOfWeek    Int
+  isWorkingDay Boolean  @default(true)
+  startTime    String   @default("09:00")
+  endTime      String   @default("17:00")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, dayOfWeek])
+  @@index([companyId])
+}
+
+model RequestDistributionSettings {
+  id                 String   @id @default(uuid())
+  companyId          String   @unique
+  maxOpenPerAgent    Int      @default(10)
+  // Deals IN_PROGRESS with no activity for this many days become LOST automatically (0 = disabled)
+  autoLoseAfterDays   Int     @default(15)
+  // How many days before an automatic action (auto-loss or auto-approval) people are warned
+  autoLoseWarningDays Int     @default(2)
+  // Pending loss / confirmation / win submissions not reviewed for this many days are approved automatically (0 = disabled)
+  autoApprovePendingAfterDays Int @default(30)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model Request {
+  id             String        @id @default(uuid())
+  companyId      String
+  customerId     String
+  dealId         String?       @unique
+  chatId         String?
+  teamId         String?
+  assignedToId   String?
+  status                RequestStatus    @default(NEW)
+  source                String           @default("WHATSAPP")
+  sourceCampaignId      String?
+  sourceCampaignName    String?
+  sourceAdId            String?
+  sourceAttributionType AttributionType?
+  isManualPool          Boolean          @default(false)
+  activeKey      String?       @unique
+  assignedAt     DateTime?
+  lastMessageAt  DateTime?
+  closedAt       DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer    Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  deal        Deal?                @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  chat        Chat?                @relation(fields: [chatId], references: [id], onDelete: SetNull)
+  team        Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  assignedTo User?                @relation("RequestAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages   Message[]
+  assignments RequestAssignment[]
+  pullRequests PullRequest[]
+
+  @@index([companyId, status, createdAt])
+  @@index([companyId, status, teamId])
+  @@index([companyId, lastMessageAt, createdAt])
+  @@index([companyId, assignedToId, assignedAt])
+  @@index([status, assignedToId])
+  @@index([assignedToId, status])
+  @@index([customerId, createdAt])
+  @@index([companyId, source, createdAt])
+}
+
+model AttributionRule {
+  id           String   @id @default(uuid())
+  companyId    String
+  name         String
+  channel      String   @default("TIKTOK")
+  matchType    String   @default("CONTAINS")
+  matchPattern String
+  campaignId   String?
+  campaignName String?
+  adId         String?
+  isActive     Boolean  @default(true)
+  priority     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, isActive, priority])
+  @@map("attribution_rules")
+}
+
+model TrackingLink {
+  id               String   @id @default(uuid())
+  companyId        String
+  slug             String   @unique
+  name             String
+  channel          String   @default("TIKTOK")
+  campaignId       String?
+  campaignName     String?
+  adId             String?
+  prefilledMessage String?
+  hideTrackingCode Boolean  @default(true)
+  clicksCount      Int      @default(0)
+  conversionsCount Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  company Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  clicks  TrackingClick[]
+
+  @@index([companyId, isActive])
+  @@map("tracking_links")
+}
+
+model TrackingClick {
+  id             String    @id @default(uuid())
+  trackingLinkId String
+  companyId      String
+  clickToken     String    @unique
+  ttclid         String?
+  fbclid         String?
+  gclid          String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  utmContent     String?
+  ipHash         String?
+  userAgent      String?
+  convertedAt    DateTime?
+  customerId     String?
+  createdAt      DateTime  @default(now())
+
+  trackingLink TrackingLink @relation(fields: [trackingLinkId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, convertedAt, createdAt])
+  @@index([trackingLinkId, createdAt])
+  @@map("tracking_clicks")
+}
+
+model RequestAssignment {
+  id           String                  @id @default(uuid())
+  requestId    String
+  userId       String?
+  assignedById String?
+  action       RequestAssignmentAction
+  details      Json?
+  createdAt    DateTime                @default(now())
+
+  request    Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user       User?   @relation("RequestAssignmentUser", fields: [userId], references: [id], onDelete: SetNull)
+  assignedBy User?   @relation("RequestAssignmentActor", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+  @@index([userId, action])
+}
+
+model PullRequest {
+  id          String            @id @default(uuid())
+  requestId   String?
+  companyId   String
+  requesterId String
+  reviewerId  String?
+  status       PullRequestStatus @default(PENDING)
+  isOutOfHours Boolean           @default(false)
+  pendingKey   String?           @unique
+  reason      String?
+  createdAt   DateTime          @default(now())
+  resolvedAt  DateTime?
+
+  request   Request? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  requester User    @relation("PullRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  reviewer  User?   @relation("PullReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, status, createdAt])
+  @@index([requestId, status])
+  @@index([requesterId, status])
+}
+
+model DealActivity {
+  id        String   @id @default(uuid())
+  dealId    String
+  userId    String?
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  deal Deal  @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([dealId])
+  @@index([dealId, createdAt])
+}
+
+model DealWarning {
+  id         String                @id @default(uuid())
+  dealId     String
+  employeeId String
+  authorId   String
+  type       DealWarningType       @default(NOTE)
+  content    String
+  visibility DealWarningVisibility @default(PRIVATE)
+  messageIds String[]              @default([])
+  createdAt  DateTime              @default(now())
+
+  deal     Deal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  employee User @relation("EmployeeDealWarnings", fields: [employeeId], references: [id], onDelete: Cascade)
+  author   User @relation("AuthorDealWarnings", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([dealId])
+  @@index([dealId, createdAt])
+  @@index([employeeId])
+  @@index([employeeId, type])
+  @@index([employeeId, createdAt])
+  @@index([authorId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model CustomerNote {
+  id         String         @id @default(uuid())
+  companyId  String
+  customerId String
+  dealId     String?
+  authorId   String
+  content    String
+  isPinned   Boolean        @default(false)
+  visibility NoteVisibility @default(PRIVATE)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  deal     Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  author   User     @relation("CustomerNoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  attachments CustomerNoteAttachment[]
+
+  @@index([customerId, isPinned, createdAt])
+  @@index([dealId, isPinned, createdAt])
+  @@index([authorId, createdAt])
+  @@index([companyId, customerId])
+}
+
+enum NoteAttachmentType {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+}
+
+model CustomerNoteAttachment {
+  id        String             @id @default(uuid())
+  noteId    String
+  type      NoteAttachmentType
+  url       String
+  fileName  String
+  mimeType  String
+  size      Int
+  position  Int                @default(0)
+  createdAt DateTime           @default(now())
+
+  note CustomerNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+}
+
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  sessionId String?
+  platform  String   @default("android")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+enum AccountDeletionStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  COMPLETED
+  REJECTED
+}
+
+model AccountDeletionRequest {
+  id             String                @id @default(uuid())
+  userId         String?
+  email          String
+  reason         String?
+  source         String                @default("web")
+  status         AccountDeletionStatus @default(PENDING_CONFIRMATION)
+  tokenHash      String?               @unique
+  tokenExpiresAt DateTime?
+  confirmedAt    DateTime?
+  processedAt    DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model QuranVerse {
+  id          String   @id @default(uuid())
+  text        String
+  surahName   String?
+  ayahNumber  String?
+  isActive    Boolean  @default(true)
+  isPinned    Boolean  @default(false)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User? @relation("QuranVerseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([isActive, createdAt])
+  @@index([isPinned, isActive])
+}
+
+model QuranVerseSetting {
+  id                   String   @id @default("default")
+  dailyRotationEnabled Boolean  @default(false)
+  updatedAt            DateTime @updatedAt
+}
+
+
+
+model PbxConfig {
+  id              String   @id @default(uuid())
+  companyId       String   @unique
+  host            String
+  apiHost         String?
+  port            Int      @default(8089)
+  apiUser         String
+  apiPasswordEnc  String
+  verifyTls       Boolean  @default(false)
+  dialFormat      String   @default("E164") // E164 | LOCAL_SA | INTL_00
+  dialPrefix         String    @default("")
+  enabled            Boolean   @default(false)
+  inboundRingUserIds String[]  @default([])
+  lastCdrSyncAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model Call {
+  id              String          @id @default(uuid())
+  companyId       String
+  customerId      String?
+  userId          String?
+  // الطرف التاني في المكالمة الداخلية (داخلي ↔ داخلي)
+  calleeUserId    String?
+  extension       String?
+  phone           String
+  direction       CallDirection   @default(OUTBOUND)
+  originPlatform  String          @default("UNKNOWN")
+  status          CallStatus      @default(RINGING)
+  pbxCallId       String?
+  recordingFile   String?
+  recordingKey    String?
+  // مصدر التسجيل: CRM (الفرونت سجّل ورفع) أو UCM (اتجاب من السنترال)
+  recordingSource String?
+  recordingStatus RecordingStatus @default(NONE)
+  outcome         CallOutcome?
+  notes           String?
+  callbackAt      DateTime?
+  startedAt       DateTime        @default(now())
+  answeredAt      DateTime?
+  endedAt         DateTime?
+  durationSec     Int?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer        Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  calleeUser      User?           @relation("CallCallee", fields: [calleeUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, startedAt])
+  @@index([customerId, startedAt])
+  @@index([userId, startedAt])
+  @@index([calleeUserId, startedAt])
+  @@index([recordingStatus])
+  @@unique([companyId, pbxCallId])
+}
+
+// ============================================================
+// Supplier WhatsApp (Unofficial Linked Device via Baileys)
+// ============================================================
+
+enum SupplierWaSessionStatus {
+  DISCONNECTED
+  QR_READY
+  CONNECTING
+  CONNECTED
+}
+
+enum SupplierChatType {
+  DIRECT
+  GROUP
+}
+
+model SupplierWhatsAppSession {
+  id            String                  @id @default(uuid())
+  companyId     String
+  company       Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  label         String                  @default("رقم الموردين")
+  status        SupplierWaSessionStatus @default(DISCONNECTED)
+  phoneNumber   String?
+  jid           String?
+  isActive      Boolean                 @default(true)
+  lastError     String?
+  connectedAt   DateTime?
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+
+  authKeys      SupplierWhatsAppAuth[]
+  chats         SupplierChat[]
+  assignedUsers SupplierSessionUser[]
+  assignedTeams SupplierSessionTeam[]
+
+  @@index([companyId])
+  @@index([companyId, isActive])
+}
+
+model SupplierSessionUser {
+  id        String                  @id @default(uuid())
+  sessionId String
+  session   SupplierWhatsAppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime                @default(now())
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+model SupplierSessionTeam {
+  id        String                  @id @default(uuid())
+  sessionId String
+  session   SupplierWhatsAppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  teamId    String
+  team      Team                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt DateTime                @default(now())
+
+  @@unique([sessionId, teamId])
+  @@index([teamId])
+}
+
+model SupplierWhatsAppAuth {
+  id        String                  @id @default(uuid())
+  sessionId String
+  session   SupplierWhatsAppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  key       String
+  value     Json
+  updatedAt DateTime                @updatedAt
+
+  @@unique([sessionId, key])
+  @@index([sessionId])
+}
+
+model Supplier {
+  id           String                    @id @default(uuid())
+  companyId    String
+  company      Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name         String?
+  phone        String
+  jid          String
+  lid          String?
+  pushName     String?
+  avatarUrl    String?
+  notes        String?
+  isRegistered Boolean                   @default(false)
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  directChats  SupplierChat[]
+  participants SupplierChatParticipant[]
+  messages     SupplierMessage[]
+
+  @@unique([companyId, phone])
+  @@unique([companyId, jid])
+  @@index([companyId, lid])
+  @@index([companyId, isRegistered])
+}
+
+model SupplierChat {
+  id            String                    @id @default(uuid())
+  companyId     String
+  company       Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sessionId     String
+  session       SupplierWhatsAppSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type          SupplierChatType
+  remoteJid     String
+  supplierId    String?
+  supplier      Supplier?                 @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  subject       String?
+  description   String?
+  avatarUrl     String?
+  isHidden      Boolean                   @default(false)
+  isPinned      Boolean                   @default(false)
+  pinnedAt      DateTime?
+  isArchived    Boolean                   @default(false)
+  unreadCount   Int                       @default(0)
+  lastMessageAt DateTime?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+
+  participants  SupplierChatParticipant[]
+  messages      SupplierMessage[]
+  readStates    SupplierChatReadState[]
+
+  @@unique([sessionId, remoteJid])
+  @@index([companyId, isHidden, lastMessageAt(sort: Desc)])
+  @@index([sessionId, isHidden, lastMessageAt(sort: Desc)])
+}
+
+model SupplierChatReadState {
+  id         String       @id @default(uuid())
+  chatId     String
+  chat       SupplierChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime     @default(now())
+  isMuted    Boolean      @default(false)
+  mutedUntil DateTime?
+
+  @@unique([chatId, userId])
+  @@index([userId, chatId])
+}
+
+model SupplierChatParticipant {
+  id         String       @id @default(uuid())
+  chatId     String
+  chat       SupplierChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier   Supplier     @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  isAdmin    Boolean      @default(false)
+  joinedAt   DateTime     @default(now())
+
+  @@unique([chatId, supplierId])
+  @@index([supplierId])
+}
+
+model SupplierMessage {
+  id               String           @id @default(uuid())
+  companyId        String
+  chatId           String
+  chat             SupplierChat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  waMessageId      String?
+  direction        MessageDirection
+  status           MessageStatus    @default(PENDING)
+  senderSupplierId String?
+  senderSupplier   Supplier?        @relation(fields: [senderSupplierId], references: [id], onDelete: SetNull)
+  sentByUserId     String?
+  sentByUser       User?            @relation("SentSupplierMessages", fields: [sentByUserId], references: [id], onDelete: SetNull)
+  type             String           @default("text")
+  content          String?
+  mediaUrl         String?
+  mediaMimeType    String?
+  mediaFileName    String?
+  quotedMessageId  String?
+  quotedMessage    SupplierMessage? @relation("SupplierMessageQuotes", fields: [quotedMessageId], references: [id], onDelete: SetNull)
+  replies          SupplierMessage[] @relation("SupplierMessageQuotes")
+  reactions        Json?
+  isDeleted        Boolean          @default(false)
+  deletedAt        DateTime?
+  isEdited         Boolean          @default(false)
+  editedAt         DateTime?
+  isForwarded      Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+
+  @@unique([companyId, waMessageId])
+  @@index([chatId, createdAt(sort: Desc)])
+  @@index([senderSupplierId])
+  @@index([sentByUserId])
+}
+
+// Extra QR-linked company WhatsApp numbers. The company links them; each user/team
+// is linked to at most one number and talks from it only to customers assigned to them.
+model CompanyWaNumber {
+  id          String                  @id @default(uuid())
+  companyId   String
+  company     Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  label       String                  @default("رقم الشركة")
+  status      SupplierWaSessionStatus @default(DISCONNECTED)
+  phoneNumber String?
+  jid         String?
+  isActive    Boolean                 @default(true)
+  lastError   String?
+  connectedAt DateTime?
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  authKeys    CompanyWaNumberAuth[]
+  linkedUsers CompanyWaNumberUser[]
+  linkedTeams CompanyWaNumberTeam[]
+  messages    Message[]
+  welcomes    CompanyWaWelcome[]
+  historyChats CompanyWaHistoryChat[]
+
+  @@index([companyId])
+}
+
+model CompanyWaNumberUser {
+  id        String          @id @default(uuid())
+  numberId  String
+  number    CompanyWaNumber @relation(fields: [numberId], references: [id], onDelete: Cascade)
+  userId    String          @unique
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@index([numberId])
+}
+
+model CompanyWaNumberTeam {
+  id        String          @id @default(uuid())
+  numberId  String
+  number    CompanyWaNumber @relation(fields: [numberId], references: [id], onDelete: Cascade)
+  teamId    String          @unique
+  team      Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@index([numberId])
+}
+
+model CompanyWaNumberAuth {
+  id        String          @id @default(uuid())
+  sessionId String
+  number    CompanyWaNumber @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  key       String
+  value     Json
+  updatedAt DateTime        @updatedAt
+
+  @@unique([sessionId, key])
+  @@index([sessionId])
+}
+
+enum CompanyWaWelcomeStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/// Welcome message sent from the assignee's company number once a customer is assigned, so the
+/// chat shows up on that number's phone. One per chat per number; PENDING waits for the number
+/// to connect.
+/// Old chats pulled from a company number's phone when it is linked, with people who are not
+/// CRM customers (customers' history goes into their own chat). Read-only.
+model CompanyWaHistoryChat {
+  id            String                    @id @default(uuid())
+  numberId      String
+  number        CompanyWaNumber           @relation(fields: [numberId], references: [id], onDelete: Cascade)
+  jid           String
+  phone         String?
+  name          String?
+  lastMessageAt DateTime?
+  createdAt     DateTime                  @default(now())
+  messages      CompanyWaHistoryMessage[]
+
+  @@unique([numberId, jid])
+  @@index([numberId, lastMessageAt])
+}
+
+model CompanyWaHistoryMessage {
+  id          String               @id @default(uuid())
+  chatId      String
+  chat        CompanyWaHistoryChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  waMessageId String
+  fromMe      Boolean
+  type        String
+  content     String?
+  caption     String?
+  timestamp   DateTime
+  createdAt   DateTime             @default(now())
+
+  @@unique([chatId, waMessageId])
+  @@index([chatId, timestamp])
+}
+
+model CompanyWaWelcome {
+  id         String                 @id @default(uuid())
+  chatId     String
+  chat       Chat                   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  numberId   String
+  number     CompanyWaNumber        @relation(fields: [numberId], references: [id], onDelete: Cascade)
+  assigneeId String
+  status     CompanyWaWelcomeStatus @default(PENDING)
+  messageId  String?
+  error      String?
+  sentAt     DateTime?
+  createdAt  DateTime               @default(now())
+
+  @@unique([chatId, numberId])
+  @@index([numberId, status])
+}
+
+enum MessageDeleteRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+// A salesperson's request to delete a company-number message; their team leader or a company
+// manager approves it. Approved = deleted for the customer, kept (marked deleted) in the CRM.
+model MessageDeleteRequest {
+  id            String                     @id @default(uuid())
+  messageId     String
+  message       Message                    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  chatId        String
+  companyId     String
+  requestedById String
+  requestedBy   User                       @relation("MessageDeleteRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  reviewerId    String?
+  reviewer      User?                      @relation("MessageDeleteReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  status        MessageDeleteRequestStatus @default(PENDING)
+  rejectReason  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime                   @default(now())
+
+  @@index([companyId, status])
+  @@index([messageId])
+  @@index([requestedById])
+}
